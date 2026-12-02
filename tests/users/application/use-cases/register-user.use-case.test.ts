@@ -31,4 +31,18 @@ describe('RegisterUserUseCase', () => {
         expect(repository.create).toHaveBeenCalledTimes(1);
         expect(repository.create).toHaveBeenCalledWith(user);
     });
+
+    test('rechaza con ConflictError cuando el email ya existe', async () => {
+        const repository = createUserRepositoryMock();
+        const existingUser = User.create('Jane Doe', 'john.doe@example.com');
+        repository.findByEmail.mockResolvedValue(existingUser);
+        const useCase = new RegisterUserUseCase(repository);
+
+        const registration = useCase.execute('John Doe', 'JOHN.DOE@EXAMPLE.COM');
+
+        await expect(registration).rejects.toBeInstanceOf(ConflictError);
+        await expect(registration).rejects.toThrow('User with this email already exists');
+
+        expect(repository.create).not.toHaveBeenCalled();
+    });
 });
