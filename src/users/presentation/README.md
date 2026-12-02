@@ -1,0 +1,2 @@
+# Presentation
+Esta carpeta recibe las peticiones del usuario y las transforma en acciones que la aplicacion puede entender. Aqui es donde se encuentran los controladores, validadores, y cualquier otra logica que sea necesaria para recibir y procesar las peticiones del usuario.

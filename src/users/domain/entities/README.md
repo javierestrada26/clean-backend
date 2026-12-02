@@ -1,0 +1,2 @@
+# Entities
+Se definen los objetos del negocio y las reglas que deben cumplir. Cada entidad representa un concepto del dominio de usuarios, como por ejemplo, un usuario, un perfil, una dirección de correo electrónico, entre otros. Las entidades son responsables de mantener la integridad de los datos y garantizar que se cumplan las reglas del negocio.

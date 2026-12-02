@@ -1,0 +1,2 @@
+# Domain Errors
+Aqui se definen los errores que pueden ocurrir en el dominio de la aplicación. Estos errores son específicos del negocio y ayudan a manejar situaciones excepcionales de manera consistente.

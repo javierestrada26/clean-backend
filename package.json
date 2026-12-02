@@ -4,20 +4,17 @@
   "type": "module",
   "scripts": {
     "start": "echo \"Error: no test specified\" && exit 1",
-    "dev":"",
-    "test":"",
-    "typecheck":""
+    "dev": "",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": ""
   },
   "engines": {
     "node": ">=24"
   },
-  "dependencies": {
-
-  },
   "devDependencies": {
-    "@types/node":"^24.0.0",
-    "typescript":"~5.9.3"
-}
-
-
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
 }

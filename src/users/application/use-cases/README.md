@@ -1,0 +1,2 @@
+# USE CASES
+Cada archivo en esta carpeta representa un caso de uso específico dentro del dominio de usuarios. Los casos de uso encapsulan la lógica de negocio y las reglas que definen cómo interactúan los usuarios con el sistema. Como por ejemplo , la creación de un nuevo usuario, la actualización de información del perfil, la autenticación y autorización, entre otros. Cada caso de uso está diseñado para ser independiente y reutilizable, permitiendo una fácil integración con otros componentes del sistema.

@@ -1,0 +1,2 @@
+# Repository
+Aqui se definen las operaciones que se pueden realizar sobre los datos de los usuarios, como la creación, actualización, eliminación y recuperación de información. Los repositorios actúan como una capa de abstracción entre la lógica de negocio y la fuente de datos, permitiendo que la aplicación interactúe con diferentes tipos de almacenamiento sin depender de detalles específicos de implementación.

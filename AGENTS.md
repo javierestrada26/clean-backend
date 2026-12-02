@@ -1,0 +1,30 @@
+# AGENTS.md
+
+## Commands
+
+- Requires Node.js >= 24. Install dependencies with `npm ci` (npm lockfile).
+- Run all tests with `npm test`; run one file with `npm test -- tests/users/domain/entities/user.entity.test.ts`; use `npm run test:watch` for watch mode.
+- Typecheck with `npx tsc --noEmit`. `npm run typecheck` is an empty placeholder and performs no validation.
+- There is no lint or build script. `npm start` fails by design and `npm run dev` is empty; this repository currently has no runnable server or application entrypoint.
+- In this Windows environment, PowerShell blocks `npm.ps1`/`npx.ps1`; use `npm.cmd` and `npx.cmd` for shell commands.
+
+## Structure and dependency rules
+
+- Single TypeScript ESM package. Feature code lives under `src/users`; cross-feature domain code lives under `src/shared`.
+- Keep clean-architecture dependencies inward: `domain` owns entities and repository interfaces, `application` use cases consume those abstractions, and `infrastructure` provides implementations. Domain code must not depend on application or infrastructure code.
+- `src/users/presentation` is currently documentation only. `InMemoryUserRepository` implements only `findByEmail` and `create`; its other repository methods still throw.
+- Layer-specific intent is documented in the README files beside the source directories.
+
+## TypeScript and tests
+
+- Follow the existing ESM imports: relative source imports use explicit `.ts` extensions, and type-only imports use `import type`.
+- `strict`, `verbatimModuleSyntax`, and `erasableSyntaxOnly` are enabled. Avoid non-erasable TypeScript constructs such as enums, runtime namespaces, and constructor parameter properties.
+- Vitest discovers only `tests/**/*.test.ts`; tests mirror the `src` directory structure. No path aliases are configured.
+
+## Skills
+
+- Project-local skills live in `.agents/skills/`; their sources and versions are pinned in `skills-lock.json`.
+- Store every spec in the project-root `specs/` directory as `specs/NN-slug.md`. Create the directory if it does not exist, and never save specs elsewhere in the project.
+- `/spec <feature description>` (`spec`): guides the design of large features before coding, asks clarifying questions, and saves a numbered spec in `specs/NN-slug.md` with `Draft` status. It does not write implementation code.
+- `/spec-impl <NN-spec-name>` (`spec-impl`): implements only specs marked `Approved`, following the plan step by step with pauses to review each diff. Branch creation and per-step commits are controlled by `AutoCreateBranch` (default `true`) and `AutoCommitSteps` (default `false`) in `specs/.spec-config.yml`.
+- Both skills are manual-only (`disable-model-invocation: true`); use them only when explicitly invoked. Review a draft and change its status to `Approved` before running `/spec-impl`.
