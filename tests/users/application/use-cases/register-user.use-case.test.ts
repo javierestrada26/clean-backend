@@ -45,4 +45,24 @@ describe('RegisterUserUseCase', () => {
 
         expect(repository.create).not.toHaveBeenCalled();
     });
+
+    test('rechaza con ValidationError cuando el nombre está vacío', async () => {
+        const repository = createUserRepositoryMock();
+        const useCase = new RegisterUserUseCase(repository);
+
+        await expect(useCase.execute('', 'john.doe@example.com')).rejects.toThrow(ValidationError);
+
+        expect(repository.findByEmail).not.toHaveBeenCalled();
+        expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    test('rechaza con ValidationError cuando el email es inválido', async () => {
+        const repository = createUserRepositoryMock();
+        const useCase = new RegisterUserUseCase(repository);
+
+        await expect(useCase.execute('John Doe', 'johndoeexample.com')).rejects.toThrow(ValidationError);
+
+        expect(repository.findByEmail).not.toHaveBeenCalled();
+        expect(repository.create).not.toHaveBeenCalled();
+    });
 });

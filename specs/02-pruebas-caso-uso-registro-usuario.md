@@ -1,6 +1,6 @@
 # SPEC 02 — Pruebas del caso de uso de registro de usuarios
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** Ninguna
 > **Fecha:** 2026-12-02
 > **Objetivo:** Añadir cuatro pruebas unitarias para verificar el registro correcto y los rechazos por email duplicado, nombre vacío y email inválido en `RegisterUserUseCase`.
@@ -42,18 +42,18 @@ El doble del repositorio implementa el contrato existente `UserRepository` y viv
 
 ## Criterios de aceptación
 
-- [ ] El nuevo `describe` contiene exactamente cuatro pruebas.
-- [ ] El registro correcto devuelve una instancia de `User` con nombre `John Doe` y email `john.doe@example.com`.
-- [ ] El registro correcto llama a `findByEmail` con `john.doe@example.com`.
-- [ ] El registro correcto llama una vez a `create` con el mismo usuario devuelto por `execute`.
-- [ ] El email duplicado rechaza con `ConflictError` y el mensaje exacto `User with this email already exists`.
-- [ ] El email duplicado no produce ninguna llamada a `create`.
-- [ ] El nombre vacío rechaza con `ValidationError` y no produce llamadas a `findByEmail` ni a `create`.
-- [ ] El email inválido rechaza con `ValidationError` y no produce llamadas a `findByEmail` ni a `create`.
-- [ ] `npm.cmd test -- tests/users/application/use-cases/register-user.use-case.test.ts` termina correctamente con cuatro pruebas superadas.
-- [ ] `npm.cmd test` termina correctamente.
-- [ ] `npx.cmd tsc --noEmit` termina sin errores.
-- [ ] La implementación de esta especificación no modifica ningún archivo de `src/`.
+- [x] El nuevo `describe` contiene exactamente cuatro pruebas.
+- [x] El registro correcto devuelve una instancia de `User` con nombre `John Doe` y email `john.doe@example.com`.
+- [x] El registro correcto llama a `findByEmail` con `john.doe@example.com`.
+- [x] El registro correcto llama una vez a `create` con el mismo usuario devuelto por `execute`.
+- [x] El email duplicado rechaza con `ConflictError` y el mensaje exacto `User with this email already exists`.
+- [x] El email duplicado no produce ninguna llamada a `create`.
+- [x] El nombre vacío rechaza con `ValidationError` y no produce llamadas a `findByEmail` ni a `create`.
+- [x] El email inválido rechaza con `ValidationError` y no produce llamadas a `findByEmail` ni a `create`.
+- [x] `npm.cmd test -- tests/users/application/use-cases/register-user.use-case.test.ts` termina correctamente con cuatro pruebas superadas.
+- [x] `npm.cmd test` termina correctamente.
+- [x] `npx.cmd tsc --noEmit` termina sin errores.
+- [x] La implementación de esta especificación no modifica ningún archivo de `src/`.
 
 ## Decisiones tomadas y descartadas
 
