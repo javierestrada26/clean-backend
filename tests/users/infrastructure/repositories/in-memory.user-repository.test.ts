@@ -23,4 +23,15 @@ describe('InMemoryUserRepository', () => {
         expect(found?.name).toBe('John Doe');
         expect(found?.email).toBe('john.doe@example.com');
     });
+
+    test('rechaza crear dos veces un usuario con el mismo email', async () => {
+        const repository = new InMemoryUserRepository();
+        const user = User.create('John Doe', 'john.doe@example.com');
+
+        await repository.create(user);
+
+        await expect(repository.create(user)).rejects.toThrow(
+            new Error('User with email john.doe@example.com already exists.')
+        );
+    });
 });

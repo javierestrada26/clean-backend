@@ -1,6 +1,6 @@
 # SPEC 01 — Pruebas del repositorio de usuarios en memoria
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** Ninguna
 > **Fecha:** 2026-12-02
 > **Objetivo:** Añadir únicamente tres pruebas para verificar el comportamiento actualmente implementado de `InMemoryUserRepository`.
