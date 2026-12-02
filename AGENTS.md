@@ -12,6 +12,7 @@
 
 - Single TypeScript ESM package. Feature code lives under `src/users`; cross-feature domain code lives under `src/shared`.
 - Keep clean-architecture dependencies inward: `domain` owns entities and repository interfaces, `application` use cases consume those abstractions, and `infrastructure` provides implementations. Domain code must not depend on application or infrastructure code.
+- Always apply dependency inversion when creating use cases or repositories: inject repository interfaces owned by `domain` into use cases through their constructors, never concrete `infrastructure` classes, and make infrastructure repositories implement those domain interfaces.
 - `src/users/presentation` is currently documentation only. `InMemoryUserRepository` implements only `findByEmail` and `create`; its other repository methods still throw.
 - Layer-specific intent is documented in the README files beside the source directories.
 
