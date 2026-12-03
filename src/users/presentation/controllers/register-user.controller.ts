@@ -14,9 +14,9 @@ export class RegisterUserController {
     //TODO: implement register user controller methods
 
     async handle(input:RegisterUserInput) {
-        return this.registerUserUseCase.execute(
-            input.name,
-            input.email
-        );
+        return this.registerUserUseCase.execute({
+            name: input.name,
+            email: input.email,
+        });
     }
 }

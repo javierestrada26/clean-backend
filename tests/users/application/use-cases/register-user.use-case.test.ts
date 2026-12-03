@@ -22,7 +22,7 @@ describe('RegisterUserUseCase', () => {
         repository.findByEmail.mockResolvedValue(null);
         const useCase = new RegisterUserUseCase(repository);
 
-        const user = await useCase.execute('   John Doe   ', 'JOHN.DOE@EXAMPLE.COM');
+        const user = await useCase.execute({ name: '   John Doe   ', email: 'JOHN.DOE@EXAMPLE.COM' });
 
         expect(user).toBeInstanceOf(User);
         expect(user.name).toBe('John Doe');
@@ -34,11 +34,11 @@ describe('RegisterUserUseCase', () => {
 
     test('rechaza con ConflictError cuando el email ya existe', async () => {
         const repository = createUserRepositoryMock();
-        const existingUser = User.create('Jane Doe', 'john.doe@example.com');
+        const existingUser = User.create({ name: 'Jane Doe', email: 'john.doe@example.com' });
         repository.findByEmail.mockResolvedValue(existingUser);
         const useCase = new RegisterUserUseCase(repository);
 
-        const registration = useCase.execute('John Doe', 'JOHN.DOE@EXAMPLE.COM');
+        const registration = useCase.execute({ name: 'John Doe', email: 'JOHN.DOE@EXAMPLE.COM' });
 
         await expect(registration).rejects.toBeInstanceOf(ConflictError);
         await expect(registration).rejects.toThrow('User with this email already exists');
@@ -50,7 +50,7 @@ describe('RegisterUserUseCase', () => {
         const repository = createUserRepositoryMock();
         const useCase = new RegisterUserUseCase(repository);
 
-        await expect(useCase.execute('', 'john.doe@example.com')).rejects.toThrow(ValidationError);
+        await expect(useCase.execute({ name: '', email: 'john.doe@example.com' })).rejects.toThrow(ValidationError);
 
         expect(repository.findByEmail).not.toHaveBeenCalled();
         expect(repository.create).not.toHaveBeenCalled();
@@ -60,7 +60,7 @@ describe('RegisterUserUseCase', () => {
         const repository = createUserRepositoryMock();
         const useCase = new RegisterUserUseCase(repository);
 
-        await expect(useCase.execute('John Doe', 'johndoeexample.com')).rejects.toThrow(ValidationError);
+        await expect(useCase.execute({ name: 'John Doe', email: 'johndoeexample.com' })).rejects.toThrow(ValidationError);
 
         expect(repository.findByEmail).not.toHaveBeenCalled();
         expect(repository.create).not.toHaveBeenCalled();
