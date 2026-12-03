@@ -14,7 +14,7 @@ describe('InMemoryUserRepository', () => {
 
     test('crea un usuario y lo recupera por email', async () => {
         const repository = new InMemoryUserRepository();
-        const user = User.create('John Doe', 'john.doe@example.com');
+        const user = User.create({ name: 'John Doe', email: 'john.doe@example.com' });
 
         await repository.create(user);
 
@@ -26,7 +26,7 @@ describe('InMemoryUserRepository', () => {
 
     test('rechaza crear dos veces un usuario con el mismo email', async () => {
         const repository = new InMemoryUserRepository();
-        const user = User.create('John Doe', 'john.doe@example.com');
+        const user = User.create({ name: 'John Doe', email: 'john.doe@example.com' });
 
         await repository.create(user);
 

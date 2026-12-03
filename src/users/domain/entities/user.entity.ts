@@ -1,29 +1,56 @@
 import { ValidationError } from "../../../shared/domain/errors/domain.errors.ts";
 
 
+const userRoles = ["admin", "user", "sales"] as const;
+export type UserRole = (typeof userRoles)[number];
+
+export interface CreateUserData {
+    name: string;
+    email: string;
+    role?: UserRole;
+}
+
 export class User {
+    //readonly id: string;
     readonly name: string
     readonly email: string;
+    readonly role: UserRole;
 
-    private constructor(name: string, email: string) {
-        this.name = name;
-        this.email = email;
+    private constructor(user:{name: string, email: string, role: UserRole}) {
+        this.name = user.name;
+        this.email = user.email;
+        this.role = user.role;
 
         Object.freeze(this);
     }
 
-    static create(name: string, email: string): User {
+    static create(input: CreateUserData): User {
 
-        const cleanName = name.trim();
-        const cleanEmail = email.trim().toLowerCase();
+        const cleanName = input.name.trim();
+        const cleanEmail = User.normalizeEmail(input.email);
+        const role = input.role || "user";
+
         if (!cleanName) {
             throw new ValidationError("Name is  required");
-        }  
+        }
+        
+        if(!userRoles.includes(role)){
+            throw new ValidationError(`Role must be one of the following: ${userRoles.join(", ")}`);
+        }
         
         if (!cleanEmail.includes("@")) {
             throw new ValidationError("Email has to be a valid email address");
         }
 
-        return new User(cleanName, cleanEmail);
+        return new User({
+            name: cleanName,
+            email: cleanEmail,
+            role: role
+        });
+    }
+
+
+    static normalizeEmail(email: string){
+        return email.trim().toLowerCase();
     }
 }
