@@ -20,4 +20,19 @@ describe('User Entity', () => {
         expect(user.name).toBe(expectedName);
         expect(user.email).toBe(expectedEmail);
     });
+
+    test('genera un identificador con formato UUID v4', () => {
+        const user = User.create({ name: 'John Doe', email: 'john.doe@example.com' });
+
+        expect(user.id).toMatch(
+            /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+        );
+    });
+
+    test('asigna identificadores diferentes a dos usuarios creados', () => {
+        const firstUser = User.create({ name: 'John Doe', email: 'john.doe@example.com' });
+        const secondUser = User.create({ name: 'Jane Doe', email: 'jane.doe@example.com' });
+
+        expect(firstUser.id).not.toBe(secondUser.id);
+    });
 });

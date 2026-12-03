@@ -1,6 +1,6 @@
 # SPEC 03 — Identificador UUID para usuarios
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-03
 > **Objetivo:** Añadir a `User` un identificador UUID v4 generado nativamente al crear cada usuario, sin incorporar dependencias de terceros.
@@ -66,18 +66,18 @@ El identificador:
 
 ## Criterios de aceptación
 
-- [ ] Todo usuario creado correctamente tiene una propiedad `id` de tipo `string`.
-- [ ] El identificador coincide con el formato UUID v4 `8-4-4-4-12`, con la versión `4` y una variante `8`, `9`, `a` o `b`.
-- [ ] Dos usuarios creados mediante dos llamadas a `User.create` reciben identificadores diferentes.
-- [ ] El identificador se genera mediante `globalThis.crypto.randomUUID()`.
-- [ ] `CreateUserData` no contiene una propiedad `id`.
-- [ ] No se añade ninguna factoría de reconstrucción ni se acepta un ID externo.
-- [ ] Las tres suites existentes utilizan la entrada basada en objetos sin cambiar sus escenarios originales.
-- [ ] `InMemoryUserRepository.findById` permanece sin implementar.
-- [ ] `package.json` y `package-lock.json` no se modifican.
-- [ ] `npm.cmd test -- tests/users/domain/entities/user.entity.test.ts` termina correctamente.
-- [ ] `npm.cmd test` termina correctamente.
-- [ ] `npx.cmd tsc --noEmit` termina sin errores.
+- [x] Todo usuario creado correctamente tiene una propiedad `id` de tipo `string`.
+- [x] El identificador coincide con el formato UUID v4 `8-4-4-4-12`, con la versión `4` y una variante `8`, `9`, `a` o `b`.
+- [x] Dos usuarios creados mediante dos llamadas a `User.create` reciben identificadores diferentes.
+- [x] El identificador se genera mediante `globalThis.crypto.randomUUID()`.
+- [x] `CreateUserData` no contiene una propiedad `id`.
+- [x] No se añade ninguna factoría de reconstrucción ni se acepta un ID externo.
+- [x] Las tres suites existentes utilizan la entrada basada en objetos sin cambiar sus escenarios originales.
+- [x] `InMemoryUserRepository.findById` permanece sin implementar.
+- [x] `package.json` y `package-lock.json` no se modifican.
+- [x] `npm.cmd test -- tests/users/domain/entities/user.entity.test.ts` termina correctamente.
+- [x] `npm.cmd test` termina correctamente.
+- [x] `npx.cmd tsc --noEmit` termina sin errores.
 
 ## Decisiones tomadas y descartadas
 
