@@ -11,12 +11,13 @@ export interface CreateUserData {
 }
 
 export class User {
-    //readonly id: string;
+    readonly id: string;
     readonly name: string
     readonly email: string;
     readonly role: UserRole;
 
-    private constructor(user:{name: string, email: string, role: UserRole}) {
+    private constructor(user:{ id: string, name: string, email: string, role: UserRole}) {
+        this.id = user.id;
         this.name = user.name;
         this.email = user.email;
         this.role = user.role;
@@ -43,6 +44,7 @@ export class User {
         }
 
         return new User({
+            id: globalThis.crypto.randomUUID(),
             name: cleanName,
             email: cleanEmail,
             role: role
