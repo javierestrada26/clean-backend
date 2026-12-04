@@ -1,6 +1,6 @@
 # SPEC 06 — Repositorios SQLite para productos y pagos
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04, SPEC 05
 > **Fecha:** 2026-12-04
 > **Objetivo:** Implementar persistencia SQLite para el CRUD de productos y la creación y consulta de pagos, conectando ambos módulos al mismo archivo de base de datos que usuarios.
