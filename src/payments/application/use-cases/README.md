@@ -1,0 +1,2 @@
+# USE CASES
+Cada archivo en esta carpeta representa un caso de uso específico dentro del dominio de pagos. Los casos de uso encapsulan la lógica de negocio y las reglas que definen cómo interactúan los pagos con el sistema. Como por ejemplo, la creación de un nuevo pago, o la consulta por identificador o por referencia. Cada caso de uso está diseñado para ser independiente y reutilizable, permitiendo una fácil integración con otros componentes del sistema.
