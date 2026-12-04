@@ -167,4 +167,65 @@ describe('Product Entity', () => {
         expect(() => product.update({ price: 0 })).toThrow(ValidationError);
         expect(() => product.update({ stock: -1 })).toThrow(ValidationError);
     });
+
+    const basePersistedProduct = {
+        id: 'producto-existente-1',
+        name: 'Camiseta de algodón',
+        price: 1500,
+        stock: 10,
+        description: 'Camiseta de algodón orgánico',
+        category: 'ropa',
+        images: ['https://example.com/camiseta.png'],
+    };
+
+    test('fromPersistence conserva el identificador sin generar uno nuevo', () => {
+
+        const product = Product.fromPersistence(basePersistedProduct);
+
+        expect(product).toBeInstanceOf(Product);
+        expect(product.id).toBe('producto-existente-1');
+    });
+
+    test('fromPersistence aplica las validaciones y recorta los campos de texto', () => {
+
+        const product = Product.fromPersistence({
+            ...basePersistedProduct,
+            name: '   Camiseta de algodón   ',
+            description: '   Camiseta de algodón orgánico   ',
+            category: '   ropa   ',
+            images: ['   https://example.com/camiseta.png   ', 'https://example.com/camiseta-2.png'],
+        });
+
+        expect(product.name).toBe('Camiseta de algodón');
+        expect(product.description).toBe('Camiseta de algodón orgánico');
+        expect(product.category).toBe('ropa');
+        expect(product.price).toBe(1500);
+        expect(product.stock).toBe(10);
+        expect(product.images).toEqual([
+            'https://example.com/camiseta.png',
+            'https://example.com/camiseta-2.png',
+        ]);
+    });
+
+    test('fromPersistence devuelve una instancia congelada con una copia congelada de images', () => {
+
+        const images = ['https://example.com/camiseta.png'];
+        const product = Product.fromPersistence({ ...basePersistedProduct, images });
+
+        expect(Object.isFrozen(product)).toBe(true);
+        expect(Object.isFrozen(product.images)).toBe(true);
+        expect(product.images).not.toBe(images);
+        expect(product.images).toEqual(images);
+    });
+
+    test.each([
+        ['name vacío tras trim', { name: '   ' }],
+        ['price no positivo', { price: 0 }],
+        ['stock no entero', { stock: 1.5 }],
+        ['description vacía tras trim', { description: '' }],
+        ['category vacía tras trim', { category: '   ' }],
+        ['images con URL vacía', { images: ['https://example.com/camiseta.png', '   '] }],
+    ])('fromPersistence rechaza datos persistidos inválidos: %s', (_, invalidData) => {
+        expect(() => Product.fromPersistence({ ...basePersistedProduct, ...invalidData })).toThrow(ValidationError);
+    });
 });

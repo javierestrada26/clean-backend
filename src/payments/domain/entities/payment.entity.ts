@@ -10,6 +10,16 @@ export interface CreatePaymentData {
     customerId: string;
 }
 
+export interface PersistedPaymentData {
+    id: string;
+    reference: string;
+    amount: number;
+    status: PaymentStatus;
+    createdAt: Date;
+    updatedAt: Date;
+    customerId: string;
+}
+
 export class Payment {
     readonly id: string;
     readonly reference: string;
@@ -65,6 +75,42 @@ export class Payment {
             status: "pending",
             createdAt: now,
             updatedAt: now,
+            customerId: cleanCustomerId
+        });
+    }
+
+    static fromPersistence(input: PersistedPaymentData): Payment {
+
+        const cleanReference = input.reference.trim();
+        const cleanCustomerId = input.customerId.trim();
+
+        if (!cleanReference) {
+            throw new ValidationError("Reference is required");
+        }
+
+        if (!cleanCustomerId) {
+            throw new ValidationError("Customer id is required");
+        }
+
+        if (!Number.isFinite(input.amount) || input.amount <= 0) {
+            throw new ValidationError("Amount must be a finite number greater than zero");
+        }
+
+        if (Number.isNaN(input.createdAt.getTime())) {
+            throw new ValidationError("CreatedAt must be a valid date");
+        }
+
+        if (Number.isNaN(input.updatedAt.getTime())) {
+            throw new ValidationError("UpdatedAt must be a valid date");
+        }
+
+        return new Payment({
+            id: input.id,
+            reference: cleanReference,
+            amount: input.amount,
+            status: input.status,
+            createdAt: input.createdAt,
+            updatedAt: input.updatedAt,
             customerId: cleanCustomerId
         });
     }

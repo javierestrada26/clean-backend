@@ -18,6 +18,16 @@ export interface UpdateProductData {
     images?: string[];
 }
 
+export interface PersistedProductData {
+    id: string;
+    name: string;
+    price: number;
+    stock: number;
+    description: string;
+    category: string;
+    images: string[];
+}
+
 export class Product {
     readonly id: string;
     readonly name: string;
@@ -56,6 +66,18 @@ export class Product {
             description: validateRequiredText(input.description, "Description is required"),
             category: validateRequiredText(input.category, "Category is required"),
             images: validateImages(input.images ?? []),
+        });
+    }
+
+    static fromPersistence(input: PersistedProductData): Product {
+        return new Product({
+            id: input.id,
+            name: validateName(input.name),
+            price: validatePrice(input.price),
+            stock: validateStock(input.stock),
+            description: validateRequiredText(input.description, "Description is required"),
+            category: validateRequiredText(input.category, "Category is required"),
+            images: validateImages(input.images),
         });
     }
 
