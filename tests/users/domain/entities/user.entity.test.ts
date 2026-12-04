@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { User } from "../../../../src/users/domain/entities/user.entity.ts";
+import type { UserRole } from "../../../../src/users/domain/entities/user.entity.ts";
+import { ValidationError } from "../../../../src/shared/domain/errors/domain.errors.ts";
 
 describe('User Entity', () => {
 
@@ -34,5 +36,78 @@ describe('User Entity', () => {
         const secondUser = User.create({ name: 'Jane Doe', email: 'jane.doe@example.com' });
 
         expect(firstUser.id).not.toBe(secondUser.id);
+    });
+
+    describe('User.fromPersistence', () => {
+
+        test('conserva el identificador persistido sin generar uno nuevo', () => {
+            const user = User.fromPersistence({
+                id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+                name: 'John Doe',
+                email: 'john.doe@example.com',
+                role: 'admin'
+            });
+
+            expect(user).toBeInstanceOf(User);
+            expect(user.id).toBe('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
+        });
+
+        test('reconstruye todos los campos aplicando las limpiezas existentes', () => {
+            const user = User.fromPersistence({
+                id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+                name: '   Jane Doe   ',
+                email: 'JANE.DOE@EXAMPLE.COM',
+                role: 'sales'
+            });
+
+            expect(user.name).toBe('Jane Doe');
+            expect(user.email).toBe('jane.doe@example.com');
+            expect(user.role).toBe('sales');
+        });
+
+        test('devuelve una instancia congelada', () => {
+            const user = User.fromPersistence({
+                id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+                name: 'John Doe',
+                email: 'john.doe@example.com',
+                role: 'user'
+            });
+
+            expect(Object.isFrozen(user)).toBe(true);
+        });
+
+        test('rechaza con ValidationError cuando el nombre está vacío', () => {
+            const reconstruction = () => User.fromPersistence({
+                id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+                name: '   ',
+                email: 'john.doe@example.com',
+                role: 'user'
+            });
+
+            expect(reconstruction).toThrow(ValidationError);
+        });
+
+        test('rechaza con ValidationError cuando el email es inválido', () => {
+            const reconstruction = () => User.fromPersistence({
+                id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+                name: 'John Doe',
+                email: 'johndoeexample.com',
+                role: 'user'
+            });
+
+            expect(reconstruction).toThrow(ValidationError);
+        });
+
+        test('rechaza con ValidationError cuando el rol no es válido', () => {
+            const invalidRole: string = 'owner';
+            const reconstruction = () => User.fromPersistence({
+                id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+                name: 'John Doe',
+                email: 'john.doe@example.com',
+                role: invalidRole as UserRole
+            });
+
+            expect(reconstruction).toThrow(ValidationError);
+        });
     });
 });

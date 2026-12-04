@@ -10,6 +10,13 @@ export interface CreateUserData {
     role?: UserRole;
 }
 
+export interface PersistedUserData {
+    id: string;
+    name: string;
+    email: string;
+    role: UserRole;
+}
+
 export class User {
     readonly id: string;
     readonly name: string
@@ -45,6 +52,32 @@ export class User {
 
         return new User({
             id: globalThis.crypto.randomUUID(),
+            name: cleanName,
+            email: cleanEmail,
+            role: role
+        });
+    }
+
+    static fromPersistence(input: PersistedUserData): User {
+
+        const cleanName = input.name.trim();
+        const cleanEmail = User.normalizeEmail(input.email);
+        const role = input.role;
+
+        if (!cleanName) {
+            throw new ValidationError("Name is  required");
+        }
+        
+        if(!userRoles.includes(role)){
+            throw new ValidationError(`Role must be one of the following: ${userRoles.join(", ")}`);
+        }
+        
+        if (!cleanEmail.includes("@")) {
+            throw new ValidationError("Email has to be a valid email address");
+        }
+
+        return new User({
+            id: input.id,
             name: cleanName,
             email: cleanEmail,
             role: role
