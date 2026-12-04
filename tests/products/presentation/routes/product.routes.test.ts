@@ -20,9 +20,14 @@ describe('Product routes', () => {
 
     let server: Server;
     let baseUrl: string;
+    let previousDatabasePath: string | undefined;
 
     //Arranca el servidor Express en un puerto efímero para validar la vertical completa con fetch nativo.
+    //La persistencia de productos se aísla configurando DATABASE_PATH en memoria antes de componer la aplicación.
     beforeAll(async () => {
+        previousDatabasePath = process.env.DATABASE_PATH;
+        process.env.DATABASE_PATH = ":memory:";
+
         const app = createApp();
         server = app.listen(0);
         await new Promise<void>((resolve) => {
@@ -41,6 +46,13 @@ describe('Product routes', () => {
         await new Promise<void>((resolve, reject) => {
             server.close((error) => (error ? reject(error) : resolve()));
         });
+
+        //Restaura el entorno tras las pruebas.
+        if (previousDatabasePath === undefined) {
+            delete process.env.DATABASE_PATH;
+        } else {
+            process.env.DATABASE_PATH = previousDatabasePath;
+        }
     });
 
     async function postProduct(body: unknown): Promise<Response> {
