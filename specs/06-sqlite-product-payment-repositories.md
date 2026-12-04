@@ -127,31 +127,31 @@ Convenios de persistencia:
 
 ## Criterios de aceptación
 
-- [ ] `Product.fromPersistence` devuelve una instancia congelada de `Product` con el identificador original y sin generar otro.
-- [ ] `Payment.fromPersistence` devuelve una instancia congelada de `Payment` con identificador, estado y fechas originales.
-- [ ] Ambas factorías aplican las validaciones de sus entidades y rechazan fechas inválidas en pagos.
-- [ ] Las tablas `products` y `payments` se crean de forma idempotente con las columnas y restricciones definidas.
-- [ ] Los tres repositorios SQLite resuelven la ruta mediante `DATABASE_PATH` o `data/clean-backend.sqlite`.
-- [ ] Cada repositorio crea el directorio padre de una ruta de archivo inexistente.
-- [ ] `SqliteProductRepository` implementa las cinco operaciones de `ProductRepository`.
-- [ ] Un producto recuperado conserva todos sus campos y el orden de sus imágenes.
-- [ ] `findAll()` devuelve los productos en orden de inserción y devuelve `[]` cuando la tabla está vacía.
-- [ ] Actualizar un producto inexistente lanza `Error("Product with id <id> does not exist.")`.
-- [ ] Crear un producto con ID duplicado lanza `Error("Product with id <id> already exists.")`.
-- [ ] `delete()` devuelve `true` al eliminar y `false` cuando el producto no existe.
-- [ ] `SqlitePaymentRepository` crea y recupera pagos por ID y referencia.
-- [ ] Las fechas recuperadas representan exactamente los instantes persistidos.
-- [ ] Una referencia duplicada lanza `Error("Payment with reference <reference> already exists.")`.
-- [ ] Las referencias que solo difieren en mayúsculas pueden coexistir y las búsquedas distinguen mayúsculas.
-- [ ] Los errores SQLite no correspondientes a los duplicados traducidos se propagan sin transformarse.
-- [ ] Productos y pagos permanecen disponibles después de cerrar una instancia y abrir otra sobre el mismo archivo.
-- [ ] `createApp()` utiliza SQLite para usuarios, productos y pagos y registra los tres cierres.
-- [ ] Los repositorios en memoria y sus pruebas permanecen sin cambios funcionales.
-- [ ] Las pruebas HTTP de productos y pagos usan `:memory:` y conservan sus resultados actuales.
-- [ ] Los README afectados y `AGENTS.md` describen la nueva persistencia.
-- [ ] Las pruebas específicas de los dos adaptadores SQLite terminan correctamente.
-- [ ] `npm.cmd test` termina correctamente.
-- [ ] `npx.cmd tsc --noEmit` termina sin errores.
+- [x] `Product.fromPersistence` devuelve una instancia congelada de `Product` con el identificador original y sin generar otro.
+- [x] `Payment.fromPersistence` devuelve una instancia congelada de `Payment` con identificador, estado y fechas originales.
+- [x] Ambas factorías aplican las validaciones de sus entidades y rechazan fechas inválidas en pagos.
+- [x] Las tablas `products` y `payments` se crean de forma idempotente con las columnas y restricciones definidas.
+- [x] Los tres repositorios SQLite resuelven la ruta mediante `DATABASE_PATH` o `data/clean-backend.sqlite`.
+- [x] Cada repositorio crea el directorio padre de una ruta de archivo inexistente.
+- [x] `SqliteProductRepository` implementa las cinco operaciones de `ProductRepository`.
+- [x] Un producto recuperado conserva todos sus campos y el orden de sus imágenes.
+- [x] `findAll()` devuelve los productos en orden de inserción y devuelve `[]` cuando la tabla está vacía.
+- [x] Actualizar un producto inexistente lanza `Error("Product with id <id> does not exist.")`.
+- [x] Crear un producto con ID duplicado lanza `Error("Product with id <id> already exists.")`.
+- [x] `delete()` devuelve `true` al eliminar y `false` cuando el producto no existe.
+- [x] `SqlitePaymentRepository` crea y recupera pagos por ID y referencia.
+- [x] Las fechas recuperadas representan exactamente los instantes persistidos.
+- [x] Una referencia duplicada lanza `Error("Payment with reference <reference> already exists.")`.
+- [x] Las referencias que solo difieren en mayúsculas pueden coexistir y las búsquedas distinguen mayúsculas.
+- [x] Los errores SQLite no correspondientes a los duplicados traducidos se propagan sin transformarse.
+- [x] Productos y pagos permanecen disponibles después de cerrar una instancia y abrir otra sobre el mismo archivo.
+- [x] `createApp()` utiliza SQLite para usuarios, productos y pagos y registra los tres cierres.
+- [x] Los repositorios en memoria y sus pruebas permanecen sin cambios funcionales.
+- [x] Las pruebas HTTP de productos y pagos usan `:memory:` y conservan sus resultados actuales.
+- [x] Los README afectados y `AGENTS.md` describen la nueva persistencia.
+- [x] Las pruebas específicas de los dos adaptadores SQLite terminan correctamente.
+- [x] `npm.cmd test` termina correctamente.
+- [x] `npx.cmd tsc --noEmit` termina sin errores.
 
 ## Decisiones tomadas y descartadas
 
