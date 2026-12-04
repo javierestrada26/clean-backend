@@ -1,6 +1,6 @@
 # SPEC 07 — Composición por feature para la raíz de la aplicación
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 06
 > **Fecha:** 2026-12-04
 > **Objetivo:** Extraer una raíz de composición independiente para usuarios, pagos y productos de modo que `src/app.composition.ts` solo monte los módulos y coordine el cierre de las conexiones SQLite.
@@ -55,20 +55,20 @@ Cada `close()` delega en el método `close()` del repositorio SQLite que posee e
 
 ## Criterios de aceptación
 
-- [ ] `src/users/user.composition.ts` existe y expone `createUsersModule()`.
-- [ ] `src/payments/payment.composition.ts` existe y expone `createPaymentsModule()`.
-- [ ] `src/products/product.composition.ts` existe y expone `createProductsModule()`.
-- [ ] Cada factoría devuelve un objeto con `router` y `close`.
-- [ ] Cada `close()` cierra la conexión SQLite de su propio módulo.
-- [ ] `src/app.composition.ts` no importa repositorios, casos de uso, controladores ni factorías de rutas de las features.
-- [ ] `src/app.composition.ts` mantiene `createPublicRoutes()` y los prefijos `/users`, `/payments` y `/products`.
-- [ ] `GET /payments/reference/:reference` sigue declarado antes que `GET /payments/:id`.
-- [ ] Existe un único `process.once("exit", ...)` que ejecuta los tres cierres.
-- [ ] Los tres repositorios SQLite siguen abriendo conexiones independientes sobre la misma ruta de base de datos.
-- [ ] No cambia ningún endpoint, contrato de dominio, caso de uso, controlador, esquema, ruta o repositorio existente.
-- [ ] `AGENTS.md` describe la nueva estructura de composición.
-- [ ] `npm.cmd test` termina correctamente.
-- [ ] `npx.cmd tsc --noEmit` termina sin errores.
+- [x] `src/users/user.composition.ts` existe y expone `createUsersModule()`.
+- [x] `src/payments/payment.composition.ts` existe y expone `createPaymentsModule()`.
+- [x] `src/products/product.composition.ts` existe y expone `createProductsModule()`.
+- [x] Cada factoría devuelve un objeto con `router` y `close`.
+- [x] Cada `close()` cierra la conexión SQLite de su propio módulo.
+- [x] `src/app.composition.ts` no importa repositorios, casos de uso, controladores ni factorías de rutas de las features.
+- [x] `src/app.composition.ts` mantiene `createPublicRoutes()` y los prefijos `/users`, `/payments` y `/products`.
+- [x] `GET /payments/reference/:reference` sigue declarado antes que `GET /payments/:id`.
+- [x] Existe un único `process.once("exit", ...)` que ejecuta los tres cierres.
+- [x] Los tres repositorios SQLite siguen abriendo conexiones independientes sobre la misma ruta de base de datos.
+- [x] No cambia ningún endpoint, contrato de dominio, caso de uso, controlador, esquema, ruta o repositorio existente.
+- [x] `AGENTS.md` describe la nueva estructura de composición.
+- [x] `npm.cmd test` termina correctamente.
+- [x] `npx.cmd tsc --noEmit` termina sin errores.
 
 ## Decisiones tomadas y descartadas
 
