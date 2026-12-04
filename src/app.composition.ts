@@ -7,7 +7,7 @@ import { RegisterUserController } from "./users/presentation/controllers/registe
 import { createUsersRouter } from "./users/presentation/routes/user.routes.ts";
 import { FindUserByEmailUseCase } from "./users/application/use-cases/find-user-by-email.use-case.ts";
 import { FindUserByEmailController } from "./users/presentation/controllers/find-user-by-email.controller.ts";
-import { InMemoryPaymentRepository } from "./payments/infrastructure/repositories/in-memory.payment-repository.ts";
+import { SqlitePaymentRepository } from "./payments/infrastructure/repositories/sqlite.payment-repository.ts";
 import { CreatePaymentUseCase } from "./payments/application/use-cases/create-payment.use-case.ts";
 import { FindPaymentByIdUseCase } from "./payments/application/use-cases/find-payment-by-id.use-case.ts";
 import { FindPaymentByReferenceUseCase } from "./payments/application/use-cases/find-payment-by-reference.use-case.ts";
@@ -15,7 +15,7 @@ import { CreatePaymentController } from "./payments/presentation/controllers/cre
 import { FindPaymentByIdController } from "./payments/presentation/controllers/find-payment-by-id.controller.ts";
 import { FindPaymentByReferenceController } from "./payments/presentation/controllers/find-payment-by-reference.controller.ts";
 import { createPaymentsRouter } from "./payments/presentation/routes/payment.routes.ts";
-import { InMemoryProductRepository } from "./products/infrastructure/repositories/in-memory.product-repository.ts";
+import { SqliteProductRepository } from "./products/infrastructure/repositories/sqlite.product-repository.ts";
 import { CreateProductUseCase } from "./products/application/use-cases/create-product.use-case.ts";
 import { ListProductsUseCase } from "./products/application/use-cases/list-products.use-case.ts";
 import { FindProductByIdUseCase } from "./products/application/use-cases/find-product-by-id.use-case.ts";
@@ -31,12 +31,16 @@ import { createProductsRouter } from "./products/presentation/routes/product.rou
 export function createApp(){
 
     //repositorys
-    const userRepository = new SqliteUserRepository(); //Ruta: DATABASE_PATH o "data/clean-backend.sqlite" por defecto.
-    const paymentRepository = new InMemoryPaymentRepository();
-    const productRepository = new InMemoryProductRepository();
+    const userRepository = new SqliteUserRepository(); //Ruta compartida: DATABASE_PATH o "data/clean-backend.sqlite" por defecto.
+    const paymentRepository = new SqlitePaymentRepository(); //Conexión independiente sobre el mismo archivo.
+    const productRepository = new SqliteProductRepository(); //Conexión independiente sobre el mismo archivo.
 
-    //Registra el cierre de la conexión SQLite al terminar el proceso.
-    process.once("exit", () => userRepository.close());
+    //Registra el cierre de las conexiones SQLite al terminar el proceso.
+    process.once("exit", () => {
+        userRepository.close();
+        paymentRepository.close();
+        productRepository.close();
+    });
 
     //uses cases
     const registerUserUseCase = new RegisterUserUseCase(userRepository); //TODO: implement register user use case
