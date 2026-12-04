@@ -1,6 +1,6 @@
 # SPEC 04 — Creación y consulta de pagos
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** Ninguna
 > **Fecha:** 2026-12-03
 > **Objetivo:** Completar la entidad `Payment` e implementar la creación y la lectura de pagos por identificador o referencia, con persistencia en memoria y endpoints HTTP que replican la arquitectura de `users`.
