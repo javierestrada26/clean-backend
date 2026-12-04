@@ -23,6 +23,12 @@ CREATE TABLE IF NOT EXISTS products (
 );
 `;
 
+const insertProductSql = `
+INSERT INTO products (id, name, price, stock, description, category, images)
+VALUES (@id, @name, @price, @stock, @description, @category, @images)
+`;
+
+//Forma plana que cruza el límite de SQLite: `images` serializado como JSON.
 interface ProductRow {
     id: string;
     name: string;
@@ -50,6 +56,7 @@ export class SqliteProductRepository implements ProductRepository {
     private readonly database: Database.Database;
     private readonly selectProductByIdStatement: Database.Statement<[string], ProductRow>;
     private readonly selectAllProductsStatement: Database.Statement<[], ProductRow>;
+    private readonly insertProductStatement: Database.Statement<[ProductRow], unknown>;
 
     constructor(databasePath?: string) {
         const resolvedPath = databasePath ?? process.env.DATABASE_PATH ?? defaultDatabasePath;
@@ -66,10 +73,27 @@ export class SqliteProductRepository implements ProductRepository {
         this.selectAllProductsStatement = this.database.prepare<[], ProductRow>(
             "SELECT id, name, price, stock, description, category, images FROM products ORDER BY rowid"
         );
+        this.insertProductStatement = this.database.prepare<[ProductRow], unknown>(insertProductSql);
     }
 
-    create(product: Product): Promise<void> {
-        throw new Error("Method not implemented.");
+    async create(product: Product): Promise<void> {
+        try {
+            this.insertProductStatement.run({
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                stock: product.stock,
+                description: product.description,
+                category: product.category,
+                images: JSON.stringify(product.images),
+            });
+        } catch (error) {
+            if (error instanceof Database.SqliteError && error.code === "SQLITE_CONSTRAINT_PRIMARYKEY") {
+                throw new Error(`Product with id ${product.id} already exists.`);
+            }
+
+            throw error;
+        }
     }
 
     async findAll(): Promise<Product[]> {
