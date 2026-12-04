@@ -2,14 +2,7 @@ import { Router } from "express";
 import { createExpressApp } from "./server/presentation/config/express.config.ts";
 import { createPublicRoutes } from "./server/presentation/routes/public.routes.ts";
 import { createUsersModule } from "./users/user.composition.ts";
-import { SqlitePaymentRepository } from "./payments/infrastructure/repositories/sqlite.payment-repository.ts";
-import { CreatePaymentUseCase } from "./payments/application/use-cases/create-payment.use-case.ts";
-import { FindPaymentByIdUseCase } from "./payments/application/use-cases/find-payment-by-id.use-case.ts";
-import { FindPaymentByReferenceUseCase } from "./payments/application/use-cases/find-payment-by-reference.use-case.ts";
-import { CreatePaymentController } from "./payments/presentation/controllers/create-payment.controller.ts";
-import { FindPaymentByIdController } from "./payments/presentation/controllers/find-payment-by-id.controller.ts";
-import { FindPaymentByReferenceController } from "./payments/presentation/controllers/find-payment-by-reference.controller.ts";
-import { createPaymentsRouter } from "./payments/presentation/routes/payment.routes.ts";
+import { createPaymentsModule } from "./payments/payment.composition.ts";
 import { SqliteProductRepository } from "./products/infrastructure/repositories/sqlite.product-repository.ts";
 import { CreateProductUseCase } from "./products/application/use-cases/create-product.use-case.ts";
 import { ListProductsUseCase } from "./products/application/use-cases/list-products.use-case.ts";
@@ -27,31 +20,25 @@ export function createApp(){
 
     //modules
     const usersModule = createUsersModule(); //Conexión SQLite independiente sobre la ruta compartida: DATABASE_PATH o "data/clean-backend.sqlite" por defecto.
+    const paymentsModule = createPaymentsModule(); //Conexión independiente sobre la misma ruta compartida.
 
     //repositorys
-    const paymentRepository = new SqlitePaymentRepository(); //Conexión independiente sobre el mismo archivo.
     const productRepository = new SqliteProductRepository(); //Conexión independiente sobre el mismo archivo.
 
     //Registra el cierre de las conexiones SQLite al terminar el proceso.
     process.once("exit", () => {
         usersModule.close();
-        paymentRepository.close();
+        paymentsModule.close();
         productRepository.close();
     });
 
     //uses cases
-    const createPaymentUseCase = new CreatePaymentUseCase(paymentRepository);
-    const findPaymentByIdUseCase = new FindPaymentByIdUseCase(paymentRepository);
-    const findPaymentByReferenceUseCase = new FindPaymentByReferenceUseCase(paymentRepository);
     const createProductUseCase = new CreateProductUseCase(productRepository);
     const listProductsUseCase = new ListProductsUseCase(productRepository);
     const findProductByIdUseCase = new FindProductByIdUseCase(productRepository);
     const updateProductUseCase = new UpdateProductUseCase(productRepository);
     const deleteProductUseCase = new DeleteProductUseCase(productRepository);
     //controllers
-    const createPaymentController = new CreatePaymentController(createPaymentUseCase);
-    const findPaymentByIdController = new FindPaymentByIdController(findPaymentByIdUseCase);
-    const findPaymentByReferenceController = new FindPaymentByReferenceController(findPaymentByReferenceUseCase);
     const createProductController = new CreateProductController(createProductUseCase);
     const listProductsController = new ListProductsController(listProductsUseCase);
     const findProductByIdController = new FindProductByIdController(findProductByIdUseCase);
@@ -61,7 +48,7 @@ export function createApp(){
 
     router.use("/", createPublicRoutes());
     router.use("/users", usersModule.router);
-    router.use("/payments", createPaymentsRouter(createPaymentController, findPaymentByIdController, findPaymentByReferenceController));
+    router.use("/payments", paymentsModule.router);
     router.use("/products", createProductsRouter(createProductController, listProductsController, findProductByIdController, updateProductController, deleteProductController));
 
 
