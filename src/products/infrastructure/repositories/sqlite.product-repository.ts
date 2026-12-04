@@ -28,6 +28,12 @@ INSERT INTO products (id, name, price, stock, description, category, images)
 VALUES (@id, @name, @price, @stock, @description, @category, @images)
 `;
 
+const updateProductSql = `
+UPDATE products
+SET name = @name, price = @price, stock = @stock, description = @description, category = @category, images = @images
+WHERE id = @id
+`;
+
 //Forma plana que cruza el límite de SQLite: `images` serializado como JSON.
 interface ProductRow {
     id: string;
@@ -57,6 +63,8 @@ export class SqliteProductRepository implements ProductRepository {
     private readonly selectProductByIdStatement: Database.Statement<[string], ProductRow>;
     private readonly selectAllProductsStatement: Database.Statement<[], ProductRow>;
     private readonly insertProductStatement: Database.Statement<[ProductRow], unknown>;
+    private readonly updateProductStatement: Database.Statement<[ProductRow], unknown>;
+    private readonly deleteProductStatement: Database.Statement<[string], unknown>;
 
     constructor(databasePath?: string) {
         const resolvedPath = databasePath ?? process.env.DATABASE_PATH ?? defaultDatabasePath;
@@ -74,6 +82,10 @@ export class SqliteProductRepository implements ProductRepository {
             "SELECT id, name, price, stock, description, category, images FROM products ORDER BY rowid"
         );
         this.insertProductStatement = this.database.prepare<[ProductRow], unknown>(insertProductSql);
+        this.updateProductStatement = this.database.prepare<[ProductRow], unknown>(updateProductSql);
+        this.deleteProductStatement = this.database.prepare<[string], unknown>(
+            "DELETE FROM products WHERE id = ?"
+        );
     }
 
     async create(product: Product): Promise<void> {
@@ -111,12 +123,25 @@ export class SqliteProductRepository implements ProductRepository {
         return Product.fromPersistence(mapRowToPersistedProduct(row));
     }
 
-    update(product: Product): Promise<void> {
-        throw new Error("Method not implemented.");
+    async update(product: Product): Promise<void> {
+        const result = this.updateProductStatement.run({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            stock: product.stock,
+            description: product.description,
+            category: product.category,
+            images: JSON.stringify(product.images),
+        });
+
+        if (result.changes === 0) {
+            throw new Error(`Product with id ${product.id} does not exist.`);
+        }
     }
 
-    delete(id: string): Promise<boolean> {
-        throw new Error("Method not implemented.");
+    async delete(id: string): Promise<boolean> {
+        const result = this.deleteProductStatement.run(id);
+        return result.changes === 1;
     }
 
     close(): void {
