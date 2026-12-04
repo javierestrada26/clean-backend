@@ -99,29 +99,29 @@ La ruta `GET /payments/reference/:reference` debe declararse antes que `GET /pay
 
 ## Criterios de aceptación
 
-- [ ] `Payment.create` acepta únicamente `CreatePaymentData`.
-- [ ] `Payment.create` devuelve una instancia congelada con los siete campos definidos.
-- [ ] `Payment.create` rechaza `reference` o `customerId` vacíos tras `trim`.
-- [ ] `Payment.create` rechaza `amount` no finito o menor o igual que cero.
-- [ ] `Payment.create` genera un identificador con formato UUID v4.
-- [ ] `createdAt` y `updatedAt` comparten la misma instancia de `Date`.
-- [ ] Todo pago creado empieza con estado `pending`.
-- [ ] `PaymentStatus` admite `pending`, `completed` y `failed`.
-- [ ] `InMemoryPaymentRepository` crea y recupera pagos por `id` y por `reference`.
-- [ ] `InMemoryPaymentRepository` rechaza crear dos pagos con la misma referencia.
-- [ ] `CreatePaymentUseCase` devuelve el pago creado y rechaza referencias duplicadas con `ConflictError`.
-- [ ] `FindPaymentByIdUseCase` devuelve el pago o lanza `NotFoundError`.
-- [ ] `FindPaymentByReferenceUseCase` devuelve el pago o lanza `NotFoundError`.
-- [ ] `createPaymentSchema` valida `reference`, `amount` y `customerId`.
-- [ ] `POST /payments` devuelve `201` con el pago creado.
-- [ ] `GET /payments/reference/:reference` devuelve `200` o `404`.
-- [ ] `GET /payments/:id` devuelve `200` o `404`.
-- [ ] La ruta de referencia está declarada antes que la ruta de identificador.
-- [ ] Las pruebas HTTP cubren los códigos `201`, `200`, `400`, `404` y `409`.
-- [ ] Los `README.md` de `payments` existen y siguen el estilo de los de `users`.
-- [ ] `AGENTS.md` menciona `src/payments`.
-- [ ] `npm.cmd test` termina correctamente.
-- [ ] `npx.cmd tsc --noEmit` termina sin errores.
+- [x] `Payment.create` acepta únicamente `CreatePaymentData`.
+- [x] `Payment.create` devuelve una instancia congelada con los siete campos definidos.
+- [x] `Payment.create` rechaza `reference` o `customerId` vacíos tras `trim`.
+- [x] `Payment.create` rechaza `amount` no finito o menor o igual que cero.
+- [x] `Payment.create` genera un identificador con formato UUID v4.
+- [x] `createdAt` y `updatedAt` comparten la misma instancia de `Date`.
+- [x] Todo pago creado empieza con estado `pending`.
+- [x] `PaymentStatus` admite `pending`, `completed` y `failed`.
+- [x] `InMemoryPaymentRepository` crea y recupera pagos por `id` y por `reference`.
+- [x] `InMemoryPaymentRepository` rechaza crear dos pagos con la misma referencia.
+- [x] `CreatePaymentUseCase` devuelve el pago creado y rechaza referencias duplicadas con `ConflictError`.
+- [x] `FindPaymentByIdUseCase` devuelve el pago o lanza `NotFoundError`.
+- [x] `FindPaymentByReferenceUseCase` devuelve el pago o lanza `NotFoundError`.
+- [x] `createPaymentSchema` valida `reference`, `amount` y `customerId`.
+- [x] `POST /payments` devuelve `201` con el pago creado.
+- [x] `GET /payments/reference/:reference` devuelve `200` o `404`.
+- [x] `GET /payments/:id` devuelve `200` o `404`.
+- [x] La ruta de referencia está declarada antes que la ruta de identificador.
+- [x] Las pruebas HTTP cubren los códigos `201`, `200`, `400`, `404` y `409`.
+- [x] Los `README.md` de `payments` existen y siguen el estilo de los de `users`.
+- [x] `AGENTS.md` menciona `src/payments`.
+- [x] `npm.cmd test` termina correctamente.
+- [x] `npx.cmd tsc --noEmit` termina sin errores.
 
 ## Decisiones tomadas y descartadas
 
