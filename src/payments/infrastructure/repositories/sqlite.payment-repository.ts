@@ -23,6 +23,11 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 `;
 
+const insertPaymentSql = `
+INSERT INTO payments (id, reference, amount, status, createdAt, updatedAt, customerId)
+VALUES (@id, @reference, @amount, @status, @createdAt, @updatedAt, @customerId)
+`;
+
 //Fila plana de SQLite: fechas como ISO 8601 (TEXT) y `status` acotado por su CHECK.
 interface PaymentRow {
     id: string;
@@ -33,7 +38,6 @@ interface PaymentRow {
     updatedAt: string;
     customerId: string;
 }
-
 function mapRowToPersistedPayment(row: PaymentRow): PersistedPaymentData {
     return {
         id: row.id,
@@ -51,6 +55,7 @@ export class SqlitePaymentRepository implements PaymentRepository {
     private readonly database: Database.Database;
     private readonly selectPaymentByIdStatement: Database.Statement<[string], PaymentRow>;
     private readonly selectPaymentByReferenceStatement: Database.Statement<[string], PaymentRow>;
+    private readonly insertPaymentStatement: Database.Statement<[PaymentRow], unknown>;
 
     constructor(databasePath?: string) {
         const resolvedPath = databasePath ?? process.env.DATABASE_PATH ?? defaultDatabasePath;
@@ -67,10 +72,27 @@ export class SqlitePaymentRepository implements PaymentRepository {
         this.selectPaymentByReferenceStatement = this.database.prepare<[string], PaymentRow>(
             "SELECT id, reference, amount, status, createdAt, updatedAt, customerId FROM payments WHERE reference = ?"
         );
+        this.insertPaymentStatement = this.database.prepare<[PaymentRow], unknown>(insertPaymentSql);
     }
 
-    create(payment: Payment): Promise<void> {
-        throw new Error("Method not implemented.");
+    async create(payment: Payment): Promise<void> {
+        try {
+            this.insertPaymentStatement.run({
+                id: payment.id,
+                reference: payment.reference,
+                amount: payment.amount,
+                status: payment.status,
+                createdAt: payment.createdAt.toISOString(),
+                updatedAt: payment.updatedAt.toISOString(),
+                customerId: payment.customerId,
+            });
+        } catch (error) {
+            if (error instanceof Database.SqliteError && error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+                throw new Error(`Payment with reference ${payment.reference} already exists.`);
+            }
+
+            throw error;
+        }
     }
 
     async findById(id: string): Promise<Payment | null> {
