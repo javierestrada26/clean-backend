@@ -1,0 +1,2 @@
+# USE CASES
+Cada archivo en esta carpeta representa un caso de uso específico dentro del dominio de productos. Los casos de uso encapsulan la lógica de negocio y las reglas que definen cómo interactúan los productos con el sistema. Como por ejemplo, la creación de un nuevo producto, el listado completo, la consulta por identificador, la actualización parcial o la eliminación. Cada caso de uso está diseñado para ser independiente y reutilizable, permitiendo una fácil integración con otros componentes del sistema.

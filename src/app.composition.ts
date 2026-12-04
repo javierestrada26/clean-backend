@@ -15,30 +15,54 @@ import { CreatePaymentController } from "./payments/presentation/controllers/cre
 import { FindPaymentByIdController } from "./payments/presentation/controllers/find-payment-by-id.controller.ts";
 import { FindPaymentByReferenceController } from "./payments/presentation/controllers/find-payment-by-reference.controller.ts";
 import { createPaymentsRouter } from "./payments/presentation/routes/payment.routes.ts";
+import { InMemoryProductRepository } from "./products/infrastructure/repositories/in-memory.product-repository.ts";
+import { CreateProductUseCase } from "./products/application/use-cases/create-product.use-case.ts";
+import { ListProductsUseCase } from "./products/application/use-cases/list-products.use-case.ts";
+import { FindProductByIdUseCase } from "./products/application/use-cases/find-product-by-id.use-case.ts";
+import { UpdateProductUseCase } from "./products/application/use-cases/update-product.use-case.ts";
+import { DeleteProductUseCase } from "./products/application/use-cases/delete-product.use-case.ts";
+import { CreateProductController } from "./products/presentation/controllers/create-product.controller.ts";
+import { ListProductsController } from "./products/presentation/controllers/list-products.controller.ts";
+import { FindProductByIdController } from "./products/presentation/controllers/find-product-by-id.controller.ts";
+import { UpdateProductController } from "./products/presentation/controllers/update-product.controller.ts";
+import { DeleteProductController } from "./products/presentation/controllers/delete-product.controller.ts";
+import { createProductsRouter } from "./products/presentation/routes/product.routes.ts";
 
 export function createApp(){
 
     //repositorys
     const userRepository = new InMemoryUserRepository(); //TODO: implement user repository
     const paymentRepository = new InMemoryPaymentRepository();
-    
+    const productRepository = new InMemoryProductRepository();
+
     //uses cases
     const registerUserUseCase = new RegisterUserUseCase(userRepository); //TODO: implement register user use case
     const findUserByEmailUseCase = new FindUserByEmailUseCase(userRepository); 
     const createPaymentUseCase = new CreatePaymentUseCase(paymentRepository);
     const findPaymentByIdUseCase = new FindPaymentByIdUseCase(paymentRepository);
     const findPaymentByReferenceUseCase = new FindPaymentByReferenceUseCase(paymentRepository);
+    const createProductUseCase = new CreateProductUseCase(productRepository);
+    const listProductsUseCase = new ListProductsUseCase(productRepository);
+    const findProductByIdUseCase = new FindProductByIdUseCase(productRepository);
+    const updateProductUseCase = new UpdateProductUseCase(productRepository);
+    const deleteProductUseCase = new DeleteProductUseCase(productRepository);
     //controllers
     const registerUserController = new RegisterUserController(registerUserUseCase); //TODO: implement register user controller
     const findUserByEmailController = new FindUserByEmailController(findUserByEmailUseCase); //TODO: implement find user by email controller
     const createPaymentController = new CreatePaymentController(createPaymentUseCase);
     const findPaymentByIdController = new FindPaymentByIdController(findPaymentByIdUseCase);
     const findPaymentByReferenceController = new FindPaymentByReferenceController(findPaymentByReferenceUseCase);
+    const createProductController = new CreateProductController(createProductUseCase);
+    const listProductsController = new ListProductsController(listProductsUseCase);
+    const findProductByIdController = new FindProductByIdController(findProductByIdUseCase);
+    const updateProductController = new UpdateProductController(updateProductUseCase);
+    const deleteProductController = new DeleteProductController(deleteProductUseCase);
     const router = Router();
 
     router.use("/", createPublicRoutes());
     router.use("/users", createUsersRouter(registerUserController, findUserByEmailController)); //TODO: implement users router
     router.use("/payments", createPaymentsRouter(createPaymentController, findPaymentByIdController, findPaymentByReferenceController));
+    router.use("/products", createProductsRouter(createProductController, listProductsController, findProductByIdController, updateProductController, deleteProductController));
 
 
     return createExpressApp(router);
