@@ -25,7 +25,8 @@
 
 ## Skills
 
-- Project-local skills live in `.agents/skills/`; their sources and versions are pinned in `skills-lock.json`.
+- Project-local skills live in `.opencode/skills/`; `.agents/skills/` contains skills installed from external sources, with their versions pinned in `skills-lock.json`.
+- `@clean-architecture` (`clean-architecture`): guides initialization, vertical-feature implementation, and architecture reviews for backend, frontend, and shared modules while respecting the project's directory, naming, and file-responsibility conventions. It does not assume `app.composition.ts` or a server. It is manual-only (`opencode/autoinvoke: false`); use it only when explicitly invoked.
 - Store every spec in the project-root `specs/` directory as `specs/NN-slug.md`. Create the directory if it does not exist, and never save specs elsewhere in the project.
 - `/spec <feature description>` (`spec`): guides the design of large features before coding, asks clarifying questions, and saves a numbered spec in `specs/NN-slug.md` with `Draft` status. It does not write implementation code.
 - `/spec-impl <NN-spec-name>` (`spec-impl`): implements only specs marked `Approved`, following the plan step by step with pauses to review each diff. Branch creation and per-step commits are controlled by `AutoCreateBranch` (default `true`) and `AutoCommitSteps` (default `false`) in `specs/.spec-config.yml`.
