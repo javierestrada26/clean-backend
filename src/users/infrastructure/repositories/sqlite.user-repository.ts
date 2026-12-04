@@ -20,10 +20,16 @@ CREATE TABLE IF NOT EXISTS users (
 );
 `;
 
+const insertUserSql = `
+INSERT INTO users (id, name, email, role)
+VALUES (@id, @name, @email, @role)
+`;
+
 export class SqliteUserRepository implements UserRepository {
 
     private readonly database: Database.Database;
     private readonly selectUserByEmailStatement: Database.Statement<[string], PersistedUserData>;
+    private readonly insertUserStatement: Database.Statement<[PersistedUserData], unknown>;
 
     constructor(databasePath?: string) {
         const resolvedPath = databasePath ?? process.env.DATABASE_PATH ?? defaultDatabasePath;
@@ -37,6 +43,7 @@ export class SqliteUserRepository implements UserRepository {
         this.selectUserByEmailStatement = this.database.prepare<[string], PersistedUserData>(
             "SELECT id, name, email, role FROM users WHERE email = ?"
         );
+        this.insertUserStatement = this.database.prepare<PersistedUserData, unknown>(insertUserSql);
     }
 
     findById(id: string): Promise<User | null> {
@@ -53,8 +60,21 @@ export class SqliteUserRepository implements UserRepository {
         return User.fromPersistence(row);
     }
 
-    create(user: User): Promise<void> {
-        throw new Error("Method not implemented.");
+    async create(user: User): Promise<void> {
+        try {
+            this.insertUserStatement.run({
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            });
+        } catch (error) {
+            if (error instanceof Database.SqliteError && error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+                throw new Error(`User with email ${user.email} already exists.`);
+            }
+
+            throw error;
+        }
     }
 
     update(user: User): Promise<void> {
