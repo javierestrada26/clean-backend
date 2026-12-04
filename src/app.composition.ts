@@ -3,53 +3,28 @@ import { createExpressApp } from "./server/presentation/config/express.config.ts
 import { createPublicRoutes } from "./server/presentation/routes/public.routes.ts";
 import { createUsersModule } from "./users/user.composition.ts";
 import { createPaymentsModule } from "./payments/payment.composition.ts";
-import { SqliteProductRepository } from "./products/infrastructure/repositories/sqlite.product-repository.ts";
-import { CreateProductUseCase } from "./products/application/use-cases/create-product.use-case.ts";
-import { ListProductsUseCase } from "./products/application/use-cases/list-products.use-case.ts";
-import { FindProductByIdUseCase } from "./products/application/use-cases/find-product-by-id.use-case.ts";
-import { UpdateProductUseCase } from "./products/application/use-cases/update-product.use-case.ts";
-import { DeleteProductUseCase } from "./products/application/use-cases/delete-product.use-case.ts";
-import { CreateProductController } from "./products/presentation/controllers/create-product.controller.ts";
-import { ListProductsController } from "./products/presentation/controllers/list-products.controller.ts";
-import { FindProductByIdController } from "./products/presentation/controllers/find-product-by-id.controller.ts";
-import { UpdateProductController } from "./products/presentation/controllers/update-product.controller.ts";
-import { DeleteProductController } from "./products/presentation/controllers/delete-product.controller.ts";
-import { createProductsRouter } from "./products/presentation/routes/product.routes.ts";
+import { createProductsModule } from "./products/product.composition.ts";
 
 export function createApp(){
 
     //modules
     const usersModule = createUsersModule(); //Conexión SQLite independiente sobre la ruta compartida: DATABASE_PATH o "data/clean-backend.sqlite" por defecto.
     const paymentsModule = createPaymentsModule(); //Conexión independiente sobre la misma ruta compartida.
-
-    //repositorys
-    const productRepository = new SqliteProductRepository(); //Conexión independiente sobre el mismo archivo.
+    const productsModule = createProductsModule(); //Conexión independiente sobre la misma ruta compartida.
 
     //Registra el cierre de las conexiones SQLite al terminar el proceso.
     process.once("exit", () => {
         usersModule.close();
         paymentsModule.close();
-        productRepository.close();
+        productsModule.close();
     });
 
-    //uses cases
-    const createProductUseCase = new CreateProductUseCase(productRepository);
-    const listProductsUseCase = new ListProductsUseCase(productRepository);
-    const findProductByIdUseCase = new FindProductByIdUseCase(productRepository);
-    const updateProductUseCase = new UpdateProductUseCase(productRepository);
-    const deleteProductUseCase = new DeleteProductUseCase(productRepository);
-    //controllers
-    const createProductController = new CreateProductController(createProductUseCase);
-    const listProductsController = new ListProductsController(listProductsUseCase);
-    const findProductByIdController = new FindProductByIdController(findProductByIdUseCase);
-    const updateProductController = new UpdateProductController(updateProductUseCase);
-    const deleteProductController = new DeleteProductController(deleteProductUseCase);
     const router = Router();
 
     router.use("/", createPublicRoutes());
     router.use("/users", usersModule.router);
     router.use("/payments", paymentsModule.router);
-    router.use("/products", createProductsRouter(createProductController, listProductsController, findProductByIdController, updateProductController, deleteProductController));
+    router.use("/products", productsModule.router);
 
 
     return createExpressApp(router);
