@@ -1,6 +1,6 @@
 # SPEC 05 — Repositorio de usuarios con SQLite
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 03
 > **Fecha:** 2026-12-04
 > **Objetivo:** Implementar persistencia SQLite para crear y consultar usuarios por email y conectarla a los endpoints actuales mediante `better-sqlite3`.
@@ -104,31 +104,31 @@ Las operaciones internas de `better-sqlite3` son síncronas, pero `create` y `fi
 
 ## Criterios de aceptación
 
-- [ ] `better-sqlite3` permanece en `^13.2.0` y `@types/better-sqlite3` está declarado como dependencia de desarrollo.
-- [ ] `User.fromPersistence` devuelve una instancia congelada de `User` con el mismo `id`, `name`, `email` y `role` persistidos.
-- [ ] `User.fromPersistence` no genera un UUID nuevo.
-- [ ] `User.fromPersistence` aplica las validaciones existentes de nombre, email y rol.
-- [ ] La tabla `users` contiene exactamente las columnas `id`, `name`, `email` y `role`, con email único y roles restringidos a `admin`, `user` y `sales`.
-- [ ] La inicialización puede ejecutarse más de una vez sobre el mismo archivo sin fallar ni duplicar estructuras.
-- [ ] `SqliteUserRepository.findByEmail` devuelve `null` cuando el usuario no existe.
-- [ ] Después de `create`, `findByEmail` devuelve una instancia de `User` con el UUID original.
-- [ ] Un segundo usuario con el mismo email rechaza con `Error("User with email <email> already exists.")`.
-- [ ] Los errores SQLite distintos del duplicado de email no se transforman en un falso duplicado.
-- [ ] Un usuario sigue disponible después de cerrar el repositorio y abrir otra instancia sobre el mismo archivo.
-- [ ] `findById`, `update` y `delete` permanecen sin implementar.
-- [ ] `close()` cierra la conexión y permite liberar los archivos temporales utilizados por las pruebas.
-- [ ] Si `DATABASE_PATH` está definida, la composición utiliza esa ruta; en caso contrario utiliza `data/clean-backend.sqlite`.
-- [ ] La aplicación crea el directorio padre de una ruta de archivo cuando no existe.
-- [ ] `POST /users` y `GET /users/:email` funcionan con `SqliteUserRepository` y conservan el mismo UUID.
-- [ ] El registro HTTP duplicado devuelve `409` y la consulta de un email inexistente devuelve `404`.
-- [ ] `InMemoryUserRepository`, sus pruebas y los repositorios de pagos y productos permanecen sin cambios funcionales.
-- [ ] El directorio `data/` está ignorado por Git.
-- [ ] `src/users/infrastructure/repositories/README.md` y `AGENTS.md` describen la nueva configuración.
-- [ ] `npm.cmd test -- tests/users/domain/entities/user.entity.test.ts` termina correctamente.
-- [ ] `npm.cmd test -- tests/users/infrastructure/repositories/sqlite.user-repository.test.ts` termina correctamente.
-- [ ] `npm.cmd test -- tests/users/presentation/routes/user.routes.test.ts` termina correctamente.
-- [ ] `npm.cmd test` termina correctamente.
-- [ ] `npx.cmd tsc --noEmit` termina sin errores.
+- [x] `better-sqlite3` permanece en `^13.2.0` y `@types/better-sqlite3` está declarado como dependencia de desarrollo.
+- [x] `User.fromPersistence` devuelve una instancia congelada de `User` con el mismo `id`, `name`, `email` y `role` persistidos.
+- [x] `User.fromPersistence` no genera un UUID nuevo.
+- [x] `User.fromPersistence` aplica las validaciones existentes de nombre, email y rol.
+- [x] La tabla `users` contiene exactamente las columnas `id`, `name`, `email` y `role`, con email único y roles restringidos a `admin`, `user` y `sales`.
+- [x] La inicialización puede ejecutarse más de una vez sobre el mismo archivo sin fallar ni duplicar estructuras.
+- [x] `SqliteUserRepository.findByEmail` devuelve `null` cuando el usuario no existe.
+- [x] Después de `create`, `findByEmail` devuelve una instancia de `User` con el UUID original.
+- [x] Un segundo usuario con el mismo email rechaza con `Error("User with email <email> already exists.")`.
+- [x] Los errores SQLite distintos del duplicado de email no se transforman en un falso duplicado.
+- [x] Un usuario sigue disponible después de cerrar el repositorio y abrir otra instancia sobre el mismo archivo.
+- [x] `findById`, `update` y `delete` permanecen sin implementar.
+- [x] `close()` cierra la conexión y permite liberar los archivos temporales utilizados por las pruebas.
+- [x] Si `DATABASE_PATH` está definida, la composición utiliza esa ruta; en caso contrario utiliza `data/clean-backend.sqlite`.
+- [x] La aplicación crea el directorio padre de una ruta de archivo cuando no existe.
+- [x] `POST /users` y `GET /users/:email` funcionan con `SqliteUserRepository` y conservan el mismo UUID.
+- [x] El registro HTTP duplicado devuelve `409` y la consulta de un email inexistente devuelve `404`.
+- [x] `InMemoryUserRepository`, sus pruebas y los repositorios de pagos y productos permanecen sin cambios funcionales.
+- [x] El directorio `data/` está ignorado por Git.
+- [x] `src/users/infrastructure/repositories/README.md` y `AGENTS.md` describen la nueva configuración.
+- [x] `npm.cmd test -- tests/users/domain/entities/user.entity.test.ts` termina correctamente.
+- [x] `npm.cmd test -- tests/users/infrastructure/repositories/sqlite.user-repository.test.ts` termina correctamente.
+- [x] `npm.cmd test -- tests/users/presentation/routes/user.routes.test.ts` termina correctamente.
+- [x] `npm.cmd test` termina correctamente.
+- [x] `npx.cmd tsc --noEmit` termina sin errores.
 
 ## Decisiones tomadas y descartadas
 
