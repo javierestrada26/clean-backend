@@ -100,4 +100,66 @@ describe('Payment Entity', () => {
 
         expect(payment.reference).toBe('ORD-001');
     });
+
+    const basePersistedPayment = {
+        id: 'pago-existente-1',
+        reference: 'ORD-001',
+        amount: 1500,
+        status: 'completed' as PaymentStatus,
+        createdAt: new Date('2026-12-01T10:00:00.000Z'),
+        updatedAt: new Date('2026-12-01T11:30:00.000Z'),
+        customerId: 'customer-1',
+    };
+
+    test('fromPersistence conserva identificador, estado y fechas', () => {
+
+        const payment = Payment.fromPersistence(basePersistedPayment);
+
+        expect(payment).toBeInstanceOf(Payment);
+        expect(payment.id).toBe('pago-existente-1');
+        expect(payment.status).toBe('completed');
+        expect(payment.createdAt).toBe(basePersistedPayment.createdAt);
+        expect(payment.updatedAt).toBe(basePersistedPayment.updatedAt);
+    });
+
+    test('fromPersistence aplica las validaciones y recorta referencia y customerId', () => {
+
+        const payment = Payment.fromPersistence({
+            ...basePersistedPayment,
+            reference: '   ORD-001   ',
+            customerId: '   customer-1   ',
+        });
+
+        expect(payment.reference).toBe('ORD-001');
+        expect(payment.customerId).toBe('customer-1');
+        expect(payment.amount).toBe(1500);
+    });
+
+    test('fromPersistence devuelve una instancia congelada', () => {
+
+        const payment = Payment.fromPersistence(basePersistedPayment);
+
+        expect(Object.isFrozen(payment)).toBe(true);
+    });
+
+    test('fromPersistence rechaza fechas inválidas', () => {
+
+        expect(() => Payment.fromPersistence({
+            ...basePersistedPayment,
+            createdAt: new Date('fecha-invalida'),
+        })).toThrow(ValidationError);
+
+        expect(() => Payment.fromPersistence({
+            ...basePersistedPayment,
+            updatedAt: new Date(Number.NaN),
+        })).toThrow(ValidationError);
+    });
+
+    test.each([
+        ['reference vacía tras trim', { reference: '   ' }],
+        ['customerId vacío tras trim', { customerId: '' }],
+        ['amount no positivo', { amount: 0 }],
+    ])('fromPersistence rechaza datos persistidos inválidos: %s', (_, invalidData) => {
+        expect(() => Payment.fromPersistence({ ...basePersistedPayment, ...invalidData })).toThrow(ValidationError);
+    });
 });
