@@ -1,0 +1,101 @@
+//Adaptador de infraestructura: implementa el contrato ProductRepository del dominio sobre SQLite mediante better-sqlite3.
+//La ruta se resuelve como databasePath ?? process.env.DATABASE_PATH ?? "data/clean-backend.sqlite", creando el directorio padre cuando corresponde a un archivo.
+
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import Database from "better-sqlite3";
+import { Product } from "../../domain/entities/product.entity.ts";
+import type { PersistedProductData } from "../../domain/entities/product.entity.ts";
+import type { ProductRepository } from "../../domain/repositories/product.repository.ts";
+
+
+const defaultDatabasePath = "data/clean-backend.sqlite";
+
+const createProductsTableSql = `
+CREATE TABLE IF NOT EXISTS products (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    price REAL NOT NULL CHECK (price > 0),
+    stock INTEGER NOT NULL CHECK (stock >= 0 AND stock = ROUND(stock)),
+    description TEXT NOT NULL,
+    category TEXT NOT NULL,
+    images TEXT NOT NULL
+);
+`;
+
+interface ProductRow {
+    id: string;
+    name: string;
+    price: number;
+    stock: number;
+    description: string;
+    category: string;
+    images: string;
+}
+
+function mapRowToPersistedProduct(row: ProductRow): PersistedProductData {
+    return {
+        id: row.id,
+        name: row.name,
+        price: row.price,
+        stock: row.stock,
+        description: row.description,
+        category: row.category,
+        images: JSON.parse(row.images),
+    };
+}
+
+export class SqliteProductRepository implements ProductRepository {
+
+    private readonly database: Database.Database;
+    private readonly selectProductByIdStatement: Database.Statement<[string], ProductRow>;
+    private readonly selectAllProductsStatement: Database.Statement<[], ProductRow>;
+
+    constructor(databasePath?: string) {
+        const resolvedPath = databasePath ?? process.env.DATABASE_PATH ?? defaultDatabasePath;
+
+        if (resolvedPath !== ":memory:") {
+            mkdirSync(dirname(resolvedPath), { recursive: true });
+        }
+
+        this.database = new Database(resolvedPath);
+        this.database.exec(createProductsTableSql);
+        this.selectProductByIdStatement = this.database.prepare<[string], ProductRow>(
+            "SELECT id, name, price, stock, description, category, images FROM products WHERE id = ?"
+        );
+        this.selectAllProductsStatement = this.database.prepare<[], ProductRow>(
+            "SELECT id, name, price, stock, description, category, images FROM products ORDER BY rowid"
+        );
+    }
+
+    create(product: Product): Promise<void> {
+        throw new Error("Method not implemented.");
+    }
+
+    async findAll(): Promise<Product[]> {
+        const rows = this.selectAllProductsStatement.all();
+        return rows.map((row) => Product.fromPersistence(mapRowToPersistedProduct(row)));
+    }
+
+    async findById(id: string): Promise<Product | null> {
+        const row = this.selectProductByIdStatement.get(id);
+
+        if (!row) {
+            return null;
+        }
+
+        return Product.fromPersistence(mapRowToPersistedProduct(row));
+    }
+
+    update(product: Product): Promise<void> {
+        throw new Error("Method not implemented.");
+    }
+
+    delete(id: string): Promise<boolean> {
+        throw new Error("Method not implemented.");
+    }
+
+    close(): void {
+        this.database.close();
+    }
+}
